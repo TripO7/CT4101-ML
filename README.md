@@ -4,30 +4,26 @@
 https://github.com/TripO7/CT4101-ML
 
 ## Research Question
-Using trained models & sensor measurements, how accurately could we predict the hourly NOx emissions from a gas
-turbine and how would these models perform on predicting the test set/later unseen years? (Regression)
+Using trained models and sensor measurements, how accurately can we predict the hourly NOx emissions from a gas turbine, and how well do these models perform on later, unseen years (the 2014–2015 test set)? (Regression)
 
 ## Training & Test split
-Training: 2011-2013 & test: 2014-2015. Models are compared using two forward chaining folds inside the
-training years (train 2011, validate 2012; train 2011-2012, validate 2013). The test years have not been used yet.
+Training: 2011–2013 (22,191 rows), test: 2014–2015 (14,542 rows). Models are compared and tuned using two forward-chaining folds inside the training years (train 2011, validate 2012; train 2011–2012, validate 2013). Settings were frozen before the test years were used, once, in notebook 03.
 
-## Folder structure:
+## Main results
+- CV: gradient boosting (GB) and Network A tied best (MAE 4.75 mg/m³ vs baseline 8.15). GB was selected on RMSE, R² and having no seed dependence.
+- Test (2014–2015): GB MAE 10.95 (baseline 11.91). Every model overpredicted by about 6–11 mg/m³ because NOx dropped by about 10 mg/m³ in the test years (drift). Linear regression did best on the test years (8.24) but was not selected, as selection was done on CV only.
 
-data/ CSV files and data README
-
-notebooks/ 01_data_audit_and_baseline.ipynb, 02_model_comparison.ipynb
-
-outputs/ Results table, residual plot and error table written by notebook 02
-
-reports/ Empty for now, not committed
-
-src/ Empty for now, not committed
+## Folder structure
+- `data/`: CSV files and data README (source, licence, citation)
+- `notebooks/`: 01_data_audit_and_baseline.ipynb, 02_model_comparison.ipynb, 03_final_evaluation.ipynb
+- `outputs/`: tables and figures written by notebooks 02 and 03
+- `reports/`: final report
 
 ## Data
 Source, citation, licence and collection details are in `data/README.md`.
 
-## Setup:
-Tested with Python Version: 3.14.7
+## Setup
+Tested with Python 3.14.7 on Windows (Intel Core i5-1135G7 laptop, no GPU).
 
 ```bash
 python -m venv .venv
@@ -36,11 +32,12 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Run Instructions:
-1. Activate the virtual environment (see Setup).
-2. Run `jupyter notebook`.
-3. Open notebooks/01_data_audit_and_baseline.ipynb and choose Kernel -> Restart & Run All.
-   The last cell prints the baseline results table.
-4. Open notebooks/02_model_comparison.ipynb and choose Kernel -> Restart & Run All.
-   It trains gradient boosting and two neural networks, prints the results table and
-   saves results.csv, gb_residuals_2013.png and gb_error_by_nox_range_2013.csv to outputs/.
+## Run instructions
+Run the notebooks in order, each with Kernel → Restart & Run All:
+1. `01_data_audit_and_baseline.ipynb`: data audit, train/test split, CV folds and baseline results.
+2. `02_model_comparison.ipynb`: tunes and compares linear regression, random forest, gradient boosting and two neural networks on the CV folds. Saves `results.csv`, `gb_residuals_2013.png` and `gb_error_by_nox_range_2013.csv` to `outputs/`.
+3. `03_final_evaluation.ipynb`: refits the frozen models on 2011–2013 and scores them once on 2014–2015. Needs `outputs/results.csv` from notebook 02. Saves the test results, error analysis tables, actual-vs-predicted plot and permutation importance plot to `outputs/`.
+
+## Notes
+- Accuracy results are identical on every run (`random_state=42`; GB and linear regression are deterministic). Training times vary a lot between runs on the test laptop, so they were not used to compare models.
+- Notebook 03 shows a ConvergenceWarning for Network A (it reaches its 500-epoch limit on the full training data). This is expected and discussed in the report.
